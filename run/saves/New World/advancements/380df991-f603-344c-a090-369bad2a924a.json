@@ -7,7 +7,8 @@
   },
   "minecraft:adventure/adventuring_time": {
     "criteria": {
-      "minecraft:flower_forest": "2026-04-12 21:51:16 -0400"
+      "minecraft:flower_forest": "2026-04-12 21:51:16 -0400",
+      "minecraft:meadow": "2026-04-13 12:44:15 -0400"
     },
     "done": false
   },

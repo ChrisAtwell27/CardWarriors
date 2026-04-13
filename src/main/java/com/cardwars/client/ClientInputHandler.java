@@ -5,6 +5,7 @@ import com.cardwars.block.PlaymatBlockEntity;
 import com.cardwars.game.MatchPhase;
 import com.cardwars.game.MatchState;
 import com.cardwars.game.PlayerSide;
+import com.cardwars.network.AddBotPacket;
 import com.cardwars.network.EndTurnPacket;
 import com.cardwars.network.ModNetwork;
 import com.cardwars.network.PlayCardPacket;
@@ -53,6 +54,16 @@ public class ClientInputHandler {
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         Level level = event.getLevel();
         if (!level.isClientSide) return;
+
+        BlockPos seatedPos = ClientCameraHandler.getSeatedMat();
+        if (seatedPos != null) {
+            if (handleSeatedClick(seatedPos, event.getHitVec())) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+            }
+            return;
+        }
+
         BlockPos pos = event.getPos();
         if (!(level.getBlockEntity(pos) instanceof PlaymatBlockEntity)) return;
 
@@ -64,27 +75,48 @@ public class ClientInputHandler {
         UUID uuid = mc.player.getUUID();
         PlayerSide side = state.sideOf(uuid);
 
+        if (ClientCameraHandler.isManuallyExited() && side != null
+                && state.phase() != MatchPhase.ENDED) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            ClientCameraHandler.reseat(pos);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onRightClickEmpty(PlayerInteractEvent.RightClickEmpty event) {
+        if (event.getLevel() == null || !event.getLevel().isClientSide) return;
+        BlockPos seatedPos = ClientCameraHandler.getSeatedMat();
+        if (seatedPos == null) return;
+        handleSeatedClick(seatedPos, null);
+    }
+
+    private static boolean handleSeatedClick(BlockPos seatedPos, net.minecraft.world.phys.BlockHitResult hit) {
+        MatchState state = ClientMatchHolder.get(seatedPos);
+        if (state == null) return false;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return false;
+        PlayerSide side = state.sideOf(mc.player.getUUID());
+        if (side == null) return false;
+
         if (state.phase() == MatchPhase.WAITING) {
-            return;
+            ModNetwork.CHANNEL.sendToServer(new AddBotPacket(seatedPos));
+            return true;
         }
 
-        if (state.phase() != MatchPhase.PLAYING || side == null) return;
+        if (state.phase() != MatchPhase.PLAYING) return false;
 
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.SUCCESS);
-
-        BlockHitResult hit = event.getHitVec();
-        if (hit == null) return;
+        if (hit == null || !hit.getBlockPos().equals(seatedPos)) return false;
         Vec3 loc = hit.getLocation();
-        double lx = loc.x - pos.getX();
-        double lz = loc.z - pos.getZ();
+        double lx = loc.x - seatedPos.getX();
+        double lz = loc.z - seatedPos.getZ();
 
         if (lx >= END_TURN_X_MIN && lx <= END_TURN_X_MAX
                 && lz >= END_TURN_Z_MIN && lz <= END_TURN_Z_MAX) {
             if (state.currentTurn() == side) {
-                ModNetwork.CHANNEL.sendToServer(new EndTurnPacket(pos));
+                ModNetwork.CHANNEL.sendToServer(new EndTurnPacket(seatedPos));
             }
-            return;
+            return true;
         }
 
         double handZMin = (side == PlayerSide.BLUE) ? BLUE_HAND_Z_MIN : CORN_HAND_Z_MIN;
@@ -97,7 +129,7 @@ public class ClientInputHandler {
             int idx = (int) Math.floor(lx * handSize);
             idx = Math.max(0, Math.min(handSize - 1, idx));
             selectedHand = (selectedHand == idx) ? -1 : idx;
-            return;
+            return true;
         }
 
         if (lz >= laneZMin && lz <= laneZMax) {
@@ -105,9 +137,12 @@ public class ClientInputHandler {
             laneIdx = Math.max(0, Math.min(MatchState.LANES - 1, laneIdx));
             if (selectedHand >= 0 && selectedHand < state.hand(side).size()
                     && state.currentTurn() == side) {
-                ModNetwork.CHANNEL.sendToServer(new PlayCardPacket(pos, selectedHand, laneIdx));
+                ModNetwork.CHANNEL.sendToServer(new PlayCardPacket(seatedPos, selectedHand, laneIdx));
                 selectedHand = -1;
             }
+            return true;
         }
+
+        return false;
     }
 }
