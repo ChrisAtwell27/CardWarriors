@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "cardwars:block/card_wars_playmat" }
+  }
+}

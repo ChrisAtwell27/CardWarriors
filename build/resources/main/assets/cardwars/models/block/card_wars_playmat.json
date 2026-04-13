@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "cardwars:block/cardwars_mat",
+    "0": "cardwars:block/cardwars_mat"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 1, 16],
+      "faces": {
+        "up":    { "uv": [4, 4, 0, 0],       "texture": "#0" },
+        "down":  { "uv": [4, 4.25, 0, 8.25], "texture": "#0" },
+        "north": { "uv": [4.25, 0, 8.25, 0.25], "texture": "#0" },
+        "east":  { "uv": [4.25, 0.5, 8.25, 0.75], "texture": "#0" },
+        "south": { "uv": [4.25, 1, 8.25, 1.25],   "texture": "#0" },
+        "west":  { "uv": [4.25, 1.5, 8.25, 1.75], "texture": "#0" }
+      }
+    }
+  ]
+}

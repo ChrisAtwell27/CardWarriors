@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Specification-Title: cardwars
+Specification-Vendor: Chris
+Specification-Version: 1
+Implementation-Title: CardWarriors
+Implementation-Version: 0.1.0
+Implementation-Vendor: Chris
+Implementation-Timestamp: 2026-04-13T07:18:14-0400
+

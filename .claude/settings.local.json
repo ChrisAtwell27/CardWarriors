@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"from PIL import Image; im=Image.open\\(r'e:/CardWarriors/src/main/resources/assets/cardwars/textures/block/cardwars_mat.png'\\); print\\(im.size, im.mode\\)\")",
+      "Bash(python -c \"from PIL import Image; im=Image.open\\(r'e:/CardWarriors/creature.png'\\); print\\(im.size, im.mode\\)\")",
+      "Bash(python -c \"from PIL import Image; im=Image.open\\(r'e:/CardWarriors/TestCard.png'\\); print\\(im.size, im.mode\\)\")"
+    ]
+  }
+}
